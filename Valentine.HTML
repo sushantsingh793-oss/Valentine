@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine Supriya?</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff6b9d, #c44569);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: white;
+            overflow: hidden;
+            position: relative;
+        }
+        .container {
+            text-align: center;
+            background: rgba(255,255,255,0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .hearts {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+        .heart {
+            position: absolute;
+            color: #ff69b4;
+            font-size: 20px;
+            animation: float 6s infinite linear;
+        }
+        @keyframes float {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+        .buttons {
+            margin-top: 30px;
+            position: relative;
+            z-index: 10;
+        }
+        button {
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: absolute;
+            z-index: 20;
+        }
+        .yes { 
+            background: #ff4757; 
+            color: white; 
+            left: 50%;
+            transform: translateX(-120%);
+        }
+        .no { 
+            background: #3742fa; 
+            color: white; 
+            left: 50%;
+            transform: translateX(20px);
+        }
+        button:hover {
+            transform: scale(1.1) translateZ(0);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+        .response {
+            margin-top: 20px;
+            font-size: 1.5em;
+            min-height: 50px;
+            line-height: 1.4;
+        }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="hearts" id="hearts"></div>
+    <div class="container">
+        <h1>Will you be my valentine Supriya? 💝</h1>
+        <div class="buttons" style="height: 80px;">
+            <button class="yes" onclick="respond()">Yes</button>
+            <button class="no" id="noButton" onclick="respond()">No</button>
+        </div>
+        <div class="response" id="response"></div>
+    </div>
+
+    <script>
+        // Floating hearts background
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = '💖';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 3 + 3) + 's';
+            document.getElementById('hearts').appendChild(heart);
+            setTimeout(() => heart.remove(), 6000);
+        }
+        setInterval(createHeart, 300);
+
+        // Cat & Mouse - No button runs from your finger!
+        let mouseX = 0, mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+            moveNoButton();
+        });
+        document.addEventListener('touchmove', (e) => {
+            const touch = e.touches[0];
+            mouseX = touch.clientX;
+            mouseY = touch.clientY;
+            moveNoButton();
+        });
+
+        function moveNoButton() {
+            const noBtn = document.getElementById('noButton');
+            const rect = noBtn.getBoundingClientRect();
+            const container = document.querySelector('.container');
+            const contRect = container.getBoundingClientRect();
+            
+            // Run AWAY from mouse/touch (opposite direction)
+            let dx = (mouseX - rect.left - rect.width/2) / window.innerWidth;
+            let dy = (mouseY - rect.top - rect.height/2) / window.innerHeight;
+            
+            // Move opposite direction + some randomness
+            let newX = parseInt(noBtn.style.left || '50%') - dx * 60;
+            let newY = parseInt(noBtn.style.top || '50%') - dy * 40 + (Math.random()-0.5)*20;
+            
+            // Keep within container bounds
+            newX = Math.max(20, Math.min(newX, contRect.width + contRect.left - 120));
+            newY = Math.max(20, Math.min(newY, contRect.height + contRect.top - 80));
+            
+            noBtn.style.left = newX + 'px';
+            noBtn.style.top = (contRect.top + 120 + (newY - contRect.top)) + 'px';
+        }
+
+        function respond() {
+            document.querySelector('h1').style.display = 'none';
+            document.querySelector('.buttons').classList.add('hidden');
+            document.getElementById('response').innerHTML = 
+                'Congratulations now you are my Valentine 🥰<br><br>I love you babu 😘';
+            document.body.style.background = 'linear-gradient(135deg, #ff9a9e, #fecfef)';
+            for (let i = 0; i < 100; i++) {
+                setTimeout(createHeart, i * 20);
+            }
+        }
+    </script>
+</body>
+</html>
